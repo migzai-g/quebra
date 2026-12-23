@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>quebra</title>
+<style>
+:root{--bg:#323437;--alt:#2c2e31;--sub:#7d8087;--txt:#d1d0c5;--ac:#e2b714;--err:#e0606a;--ok:#98c379}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--txt);font:15px/1.6 "Roboto Mono","JetBrains Mono",monospace;display:flex;height:100vh}
+nav{width:250px;background:var(--alt);padding:24px 16px;overflow:auto;flex:none}
+h1{font-size:20px;color:var(--ac);margin-bottom:4px}
+#placar,h3,.sub{color:var(--sub);font-size:13px}
+h3{margin:22px 0 6px;font-weight:400}
+button{font:inherit;background:none;border:0;color:var(--sub);cursor:pointer;text-align:left;padding:3px 0}
+button:hover,button.ativo{color:var(--txt)}
+button.ativo{color:var(--ac)}
+nav button{display:block;width:100%}
+:focus-visible{outline:1px solid var(--ac)}
+main{flex:1;overflow:auto;padding:48px 6vw}
+section{max-width:760px;margin:auto}
+h2{font-weight:400;font-size:24px;margin-bottom:12px}
+p{margin-bottom:12px;white-space:pre-wrap}
+#missao{color:var(--ac)}
+#editor{position:relative;height:340px;background:var(--alt);border-radius:8px}
+#editor textarea,#editor pre{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:18px;border:0;font:inherit;line-height:1.6;white-space:pre;overflow:auto;tab-size:4;letter-spacing:0;font-variant-ligatures:none}
+#editor pre{pointer-events:none;overflow:hidden}
+#editor textarea{background:transparent;color:transparent;caret-color:var(--ac);resize:none}
+::selection{background:#e2b71444}
+.c{color:var(--sub)}.s{color:var(--ok)}.n{color:#d19a66}.k{color:var(--ac)}.b{color:#56b6c2}.f{color:#61afef}
+#barra{display:flex;gap:24px;margin:10px 0 18px}
+pre{white-space:pre-wrap;margin-bottom:12px;font:inherit}
+.ok{color:var(--ok)}.err{color:var(--err)}
+@media(max-width:700px){body{display:block;height:auto}nav{width:auto}}
+</style></head><body>
+<nav><h1>quebra</h1><div id="placar"></div><div id="menu"></div></nav>
+<main><section>
+<h2 id="titulo"></h2><p id="explica"></p><p id="missao"></p>
+<div id="editor"><pre id="cor" aria-hidden="true"></pre><textarea id="codigo" wrap="off" spellcheck="false" aria-label="seu código"></textarea></div>
+<div id="barra"><button id="rodar">rodar (ctrl+enter)</button><button id="reset">recomeçar</button><button id="prox">próximo</button></div>
+<div id="retorno" aria-live="polite"></div>
+</section></main>
+<script>
+const $ = id => document.getElementById(id);
+let lista = [], atual, salvo = {};
+try { salvo = JSON.parse(localStorage.getItem('quebra')) || {}; } catch {}
+const estado = id => salvo[id] ||= {erros: 0, feito: false, codigo: null};
+const guardar = () => { try { localStorage.setItem('quebra', JSON.stringify(salvo)); } catch {} };
+
+// ordem importa: comentário e texto vêm antes das palavras
+const REGEX = /(#.*)|([rbfRBF]{0,2}(?:"{3}[\s\S]*?(?:"{3}|$)|'{3}[\s\S]*?(?:'{3}|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?))|\b(\d+(?:\.\d+)?)\b|\b(False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield)\b|\b(print|len|range|int|str|float|list|dict|set|tuple|open|sorted|sum|min|max|enumerate|zip|self|super|input|isinstance)\b|([A-Za-z_]\w*)(?=\()/g;
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function pintar() {
+  const t = $('codigo').value;
+  let html = '', fim = 0;
+  for (const m of t.matchAll(REGEX)) {
+    const i = m.slice(1).findIndex(g => g !== undefined);
+    html += esc(t.slice(fim, m.index)) + `<span class="${'csnkbf'[i]}">${esc(m[0])}</span>`;
+    fim = m.index + m[0].length;
+  }
+  $('cor').innerHTML = html + esc(t.slice(fim)) + '\n ';
+  rolar();
+}
+function rolar() { $('cor').scrollTop = $('codigo').scrollTop; $('cor').scrollLeft = $('codigo').scrollLeft; }
+
+const TRADUCAO = {
+  AttributeError: 'Esse objeto não tem o que você pediu. Confira o nome do método ou atributo.',
+  OperationalError: 'O SQLite não entendeu sua consulta. Confira nomes e sintaxe.',
+  SyntaxError: 'Você escreveu algo que o Python não entende. Procure parêntese, aspas ou dois-pontos (:) faltando.',
+  IndentationError: 'Os espaços no começo da linha estão errados. Dentro de if, for e def vão 4 espaços.',
+  NameError: 'Você usou um nome que não existe. Digitou errado, ou esqueceu as aspas num texto?',
+  TypeError: 'Você misturou tipos que não combinam, tipo texto + número.',
+  ZeroDivisionError: 'Dividiu por zero. Não dá.',
+  IndexError: 'Pediu uma posição que a lista não tem. A primeira é a 0.',
+  KeyError: 'Essa chave não existe no dicionário.',
+  ValueError: 'O tipo está certo, mas o valor não serve.',
+  AssertionError: 'Seu código rodou, mas o resultado está errado.'
+};
+
+function menu() {
+  $('menu').innerHTML = '';
+  let feitos = 0, total = 0;
+  for (const t of lista) {
+    const h = document.createElement('h3'); h.textContent = t.topico; $('menu').append(h);
+    for (const e of t.exercicios) {
+      const b = document.createElement('button'), ok = estado(e.id).feito;
+      total++; feitos += ok;
+      b.textContent = (ok ? '✓ ' : '· ') + e.titulo;
+      if (e === atual) b.className = 'ativo';
+      b.onclick = () => abrir(e);
+      $('menu').append(b);
+    }
+  }
+  $('placar').textContent = `${feitos}/${total} feitos`;
+}
+
+function abrir(e) {
+  atual = e;
+  $('titulo').textContent = e.titulo;
+  $('explica').textContent = e.explica;
+  $('missao').textContent = 'Sua vez: ' + e.missao;
+  $('codigo').value = estado(e.id).codigo ?? e.inicial;
+  $('retorno').innerHTML = '';
+  pintar();
+  menu();
+}
+
+function linha(texto, classe = '', tag = 'p') {
+  const el = document.createElement(tag); el.className = classe; el.textContent = texto;
+  $('retorno').append(el);
+}
+
+async function rodar() {
+  const e = atual, s = estado(e.id), codigo = $('codigo').value;
+  $('rodar').disabled = true;
+  try {
+    const r = await (await fetch('/rodar', {method: 'POST', headers: {'X-Token': '__TOKEN__'},
+      body: JSON.stringify({codigo, teste: e.teste || ''})})).json();
+    if (e !== atual) return;
+    const passou = r.codigo === 0 && !r.tempo &&
+      (e.saida === undefined || r.saida.trim() === e.saida);
+    $('retorno').innerHTML = '';
+    if (r.saida) linha(r.saida, '', 'pre');
+    if (passou) {
+      s.feito = true;
+      linha('Acertou. Viu? Nem doeu.', 'ok');
+    } else {
+      s.erros++;
+      const tipo = Object.keys(TRADUCAO).find(k => r.erro.includes(k));
+      linha(r.tempo ? 'Demorou demais. Provavelmente um loop que nunca acaba.'
+        : TRADUCAO[tipo] || (r.erro ? 'Deu erro. Leia a última linha abaixo.' : 'Rodou, mas não é o que foi pedido. Compare letra por letra.'), 'err');
+      if (r.erro) linha(r.erro, 'sub', 'pre');
+      if (e.saida !== undefined && !r.erro) linha('Esperado:\n' + e.saida, 'sub', 'pre');
+      linha('Dica: ' + e.dicas[Math.min(s.erros, e.dicas.length) - 1]);
+      if (s.erros >= 4) linha('Resposta (entenda e digite você mesmo):\n' + e.resposta, 'sub', 'pre');
+    }
+    guardar(); menu();
+  } catch {
+    linha('Não consegui falar com o app. Feche e abra de novo.', 'err');
+  } finally { $('rodar').disabled = false; }
+}
+
+$('rodar').onclick = rodar;
+$('reset').onclick = () => { Object.assign(estado(atual.id), {codigo: null, erros: 0}); guardar(); abrir(atual); };
+$('prox').onclick = () => { const todos = lista.flatMap(t => t.exercicios); abrir(todos[(todos.indexOf(atual) + 1) % todos.length]); };
+$('codigo').onscroll = rolar;
+$('codigo').oninput = () => { pintar(); estado(atual.id).codigo = $('codigo').value; guardar(); };
+$('codigo').onkeydown = ev => {
+  const c = ev.target;
+  if (ev.key === 'Enter' && ev.ctrlKey) { ev.preventDefault(); if (!$('rodar').disabled) rodar(); return; }
+  if (ev.key === 'Escape') return c.blur();
+  let novo = null;
+  if (ev.key === 'Tab' && !ev.shiftKey) novo = '    ';
+  if (ev.key === 'Enter') {
+    const atualLinha = c.value.slice(0, c.selectionStart).split('\n').pop();
+    novo = '\n' + atualLinha.match(/^ */)[0] + (atualLinha.trimEnd().endsWith(':') ? '    ' : '');
+  }
+  if (novo !== null) { ev.preventDefault(); c.setRangeText(novo, c.selectionStart, c.selectionEnd, 'end'); c.oninput(); }
+};
+
+fetch('/topicos').then(r => r.json()).then(d => { lista = d; abrir(d[0].exercicios[0]); });
+</script></body></html>

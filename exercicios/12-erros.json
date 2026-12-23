@@ -1,0 +1,31 @@
+{
+  "topico": "erros e arquivos",
+  "exercicios": [
+    {
+      "id": "seguro",
+      "titulo": "converter sem quebrar",
+      "explica": "Entrada de usuário vem suja. Trate só o erro que você espera.",
+      "missao": "crie somar_validos(itens) que soma o que vira int e ignora o resto",
+      "inicial": "def somar_validos(itens):\n    ",
+      "dicas": [
+        "try dentro do for.",
+        "int(None) dá TypeError; int('x') dá ValueError."
+      ],
+      "resposta": "def somar_validos(itens):\n    total = 0\n    for i in itens:\n        try:\n            total += int(i)\n        except (ValueError, TypeError):\n            pass\n    return total",
+      "teste": "assert somar_validos(['1','x',None,'4']) == 5, 'lista suja'"
+    },
+    {
+      "id": "json",
+      "titulo": "ida e volta no arquivo",
+      "explica": "Salvar e ler JSON. O arquivo pode ainda não existir.",
+      "missao": "crie salvar(caminho, dados) e carregar(caminho). Se não existir, carregar devolve []",
+      "inicial": "import json\n\n",
+      "dicas": [
+        "with open(...) e json.dump / json.load",
+        "except FileNotFoundError"
+      ],
+      "resposta": "import json\n\ndef salvar(caminho, dados):\n    with open(caminho, 'w') as f:\n        json.dump(dados, f)\n\ndef carregar(caminho):\n    try:\n        with open(caminho) as f:\n            return json.load(f)\n    except FileNotFoundError:\n        return []",
+      "teste": "assert carregar('nada.json') == [], 'arquivo que não existe'\nsalvar('x.json', [1])\nassert carregar('x.json') == [1], 'salvar e carregar'"
+    }
+  ]
+}

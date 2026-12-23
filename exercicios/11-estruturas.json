@@ -1,0 +1,44 @@
+{
+  "topico": "estruturas de dados",
+  "exercicios": [
+    {
+      "id": "freq",
+      "titulo": "contar palavras",
+      "explica": "Um dict pode ser um placar: a chave é a palavra, o valor é quantas vezes apareceu.",
+      "missao": "crie contar(texto) que devolve {palavra: vezes}, ignorando maiúsculas",
+      "inicial": "def contar(texto):\n    ",
+      "dicas": [
+        "lower() e split().",
+        "d.get(p, 0) + 1"
+      ],
+      "resposta": "def contar(texto):\n    d = {}\n    for p in texto.lower().split():\n        d[p] = d.get(p, 0) + 1\n    return d",
+      "teste": "assert contar('a b A') == {'a': 2, 'b': 1}, \"contar('a b A')\"\nassert contar('') == {}, 'texto vazio'"
+    },
+    {
+      "id": "agrupar",
+      "titulo": "agrupar",
+      "explica": "Agora cada chave guarda uma lista.",
+      "missao": "crie agrupar(nomes) que junta os nomes pela primeira letra",
+      "inicial": "def agrupar(nomes):\n    ",
+      "dicas": [
+        "Cada chave começa com uma lista vazia.",
+        "setdefault(letra, []).append(nome)"
+      ],
+      "resposta": "def agrupar(nomes):\n    d = {}\n    for n in nomes:\n        d.setdefault(n[0], []).append(n)\n    return d",
+      "teste": "assert agrupar(['ana','bia','alex']) == {'a': ['ana','alex'], 'b': ['bia']}, 'ana, bia, alex'"
+    },
+    {
+      "id": "ranking",
+      "titulo": "ordenar do seu jeito",
+      "explica": "sorted aceita key: uma função que diz pelo que ordenar.",
+      "missao": "crie ranking(alunos) com os nomes da maior nota para a menor; empate em ordem alfabética. alunos = [(nome, nota)]",
+      "inicial": "def ranking(alunos):\n    ",
+      "dicas": [
+        "key pode devolver uma tupla.",
+        "key=lambda a: (-a[1], a[0])"
+      ],
+      "resposta": "def ranking(alunos):\n    return [n for n, _ in sorted(alunos, key=lambda a: (-a[1], a[0]))]",
+      "teste": "assert ranking([('b',7),('c',9),('a',7)]) == ['c','a','b'], 'empate entre a e b'"
+    }
+  ]
+}

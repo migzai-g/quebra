@@ -1,0 +1,31 @@
+{
+  "topico": "classes",
+  "exercicios": [
+    {
+      "id": "conta",
+      "titulo": "conta bancária",
+      "explica": "O objeto protege o próprio estado: ninguém saca o que não tem.",
+      "missao": "crie a classe Conta com saldo (começa em 0), depositar(v) e sacar(v). Sem saldo, sacar levanta ValueError",
+      "inicial": "class Conta:\n    ",
+      "dicas": [
+        "__init__ define self.saldo.",
+        "raise ValueError('sem saldo')"
+      ],
+      "resposta": "class Conta:\n    def __init__(self):\n        self.saldo = 0\n    def depositar(self, v):\n        self.saldo += v\n    def sacar(self, v):\n        if v > self.saldo:\n            raise ValueError('sem saldo')\n        self.saldo -= v",
+      "teste": "c = Conta(); c.depositar(10); c.sacar(3)\nassert c.saldo == 7, 'saldo após 10 - 3'\ntry:\n    c.sacar(100); ok = False\nexcept ValueError:\n    ok = True\nassert ok, 'sacar 100 devia levantar ValueError'"
+    },
+    {
+      "id": "pilha",
+      "titulo": "pilha",
+      "explica": "Último que entra, primeiro que sai.",
+      "missao": "crie Pilha com push(x), pop() e len(pilha) funcionando",
+      "inicial": "class Pilha:\n    ",
+      "dicas": [
+        "Guarde os itens em uma lista.",
+        "len() chama __len__."
+      ],
+      "resposta": "class Pilha:\n    def __init__(self):\n        self.itens = []\n    def push(self, x):\n        self.itens.append(x)\n    def pop(self):\n        return self.itens.pop()\n    def __len__(self):\n        return len(self.itens)",
+      "teste": "p = Pilha(); p.push(1); p.push(2)\nassert len(p) == 2, 'len'\nassert p.pop() == 2, 'ordem do pop'"
+    }
+  ]
+}

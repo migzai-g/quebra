@@ -1,0 +1,18 @@
+{
+  "topico": "python + sql",
+  "exercicios": [
+    {
+      "id": "caros",
+      "titulo": "consulta com parâmetro",
+      "explica": "Nunca monte SQL colando texto. Use ?.",
+      "missao": "crie caros(con, minimo): nomes da tabela produto(nome, preco) com preco >= minimo, do mais caro ao mais barato",
+      "inicial": "def caros(con, minimo):\n    ",
+      "dicas": [
+        "con.execute(sql, (minimo,))",
+        "Cada linha é uma tupla: l[0]"
+      ],
+      "resposta": "def caros(con, minimo):\n    sql = 'SELECT nome FROM produto WHERE preco >= ? ORDER BY preco DESC'\n    return [l[0] for l in con.execute(sql, (minimo,))]",
+      "teste": "import sqlite3\nc = sqlite3.connect(':memory:')\nc.execute('create table produto(nome, preco)')\nc.executemany('insert into produto values (?,?)', [('a',5),('b',20),('c',10)])\nassert caros(c, 10) == ['b','c'], 'minimo 10'"
+    }
+  ]
+}
