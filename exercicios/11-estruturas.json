@@ -4,7 +4,7 @@
     {
       "id": "freq",
       "titulo": "contar palavras",
-      "explica": "Um dict pode ser um placar: a chave é a palavra, o valor é quantas vezes apareceu.",
+      "explica": "O problema: saber quantas vezes cada palavra aparece num texto.\nA ideia: um dict funciona como placar. A chave é a palavra, o valor é a contagem.\nO caminho: quebre o texto em palavras e, para cada uma, some 1 no placar. Na primeira vez a chave ainda não existe, e d[palavra] daria KeyError. d.get(palavra, 0) devolve 0 nesse caso.\n\nExemplo: contar(\"Oi oi tchau\")  ->  {\"oi\": 2, \"tchau\": 1}",
       "missao": "crie contar(texto) que devolve {palavra: vezes}, ignorando maiúsculas",
       "inicial": "def contar(texto):\n    ",
       "dicas": [
@@ -17,7 +17,7 @@
     {
       "id": "agrupar",
       "titulo": "agrupar",
-      "explica": "Agora cada chave guarda uma lista.",
+      "explica": "O problema: separar nomes em gavetas, uma por letra inicial.\nA ideia: um dict em que cada valor é uma lista. A chave é a letra, a lista guarda os nomes.\nO caminho: nome[0] é a primeira letra. Antes do append, a gaveta precisa existir. d.setdefault(chave, []) cria a lista só se faltar e devolve a lista. Os nomes ficam na ordem em que chegaram.\n\nExemplo: agrupar([\"rui\", \"eva\", \"rita\"])  ->  {\"r\": [\"rui\", \"rita\"], \"e\": [\"eva\"]}",
       "missao": "crie agrupar(nomes) que junta os nomes pela primeira letra",
       "inicial": "def agrupar(nomes):\n    ",
       "dicas": [
@@ -30,7 +30,7 @@
     {
       "id": "ranking",
       "titulo": "ordenar do seu jeito",
-      "explica": "sorted aceita key: uma função que diz pelo que ordenar.",
+      "explica": "O problema: ordenar por um critério seu, com desempate.\nA ideia: sorted(lista, key=funcao) ordena pelo que a função devolve para cada item. Se ela devolver uma tupla, o primeiro campo decide e o segundo desempata.\nO caminho: sorted vai do menor para o maior. Para a maior nota vir antes, use a nota com sinal de menos. No final devolva só os nomes, sem as notas.\n\nExemplo: ranking([(\"lia\", 5), (\"gui\", 9)])  ->  [\"gui\", \"lia\"]",
       "missao": "crie ranking(alunos) com os nomes da maior nota para a menor; empate em ordem alfabética. alunos = [(nome, nota)]",
       "inicial": "def ranking(alunos):\n    ",
       "dicas": [

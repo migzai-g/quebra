@@ -4,7 +4,7 @@
     {
       "id": "conta",
       "titulo": "conta bancária",
-      "explica": "O objeto protege o próprio estado: ninguém saca o que não tem.",
+      "explica": "O problema: um objeto que guarda dinheiro e não deixa ficar negativo.\nA ideia: __init__ roda quando você cria o objeto. self.saldo é o dado que pertence a cada conta. Os métodos são o único jeito combinado de mexer nele.\nO caminho: em sacar, confira ANTES de subtrair. Sem saldo, use raise ValueError(\"...\"), que avisa quem chamou. Sacar o saldo inteiro é permitido.\n\nExemplo: depositar(50), sacar(20)  ->  saldo 30",
       "missao": "crie a classe Conta com saldo (começa em 0), depositar(v) e sacar(v). Sem saldo, sacar levanta ValueError",
       "inicial": "class Conta:\n    ",
       "dicas": [
@@ -17,7 +17,7 @@
     {
       "id": "pilha",
       "titulo": "pilha",
-      "explica": "Último que entra, primeiro que sai.",
+      "explica": "O problema: uma pilha de pratos. Você coloca e tira sempre do topo.\nA ideia: uma lista interna resolve. append coloca no fim e pop() tira do fim.\nO caminho: crie a lista no __init__, para cada pilha ter a sua. pop precisa DEVOLVER o item. Para len(pilha) funcionar, escreva o método especial __len__.\n\nExemplo: push(\"a\"), push(\"b\"), pop()  ->  \"b\", e len passa a ser 1",
       "missao": "crie Pilha com push(x), pop() e len(pilha) funcionando",
       "inicial": "class Pilha:\n    ",
       "dicas": [

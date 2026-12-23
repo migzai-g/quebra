@@ -4,7 +4,7 @@
     {
       "id": "caros",
       "titulo": "consulta com parâmetro",
-      "explica": "Nunca monte SQL colando texto. Use ?.",
+      "explica": "O problema: filtrar e ordenar no banco, e não no Python.\nA ideia: con.execute(sql, parametros) devolve linhas, e cada linha é uma tupla. O ? no SQL é preenchido pelo banco, o que evita SQL injection.\nO caminho: use WHERE para o mínimo (inclui o valor igual) e ORDER BY ... DESC. Parâmetros vão numa tupla, e com um só precisa da vírgula: (minimo,). Devolva só os nomes.\n\nExemplo: com mouse 50, tela 900 e cabo 10, caros(con, 50)  ->  [\"tela\", \"mouse\"]",
       "missao": "crie caros(con, minimo): nomes da tabela produto(nome, preco) com preco >= minimo, do mais caro ao mais barato",
       "inicial": "def caros(con, minimo):\n    ",
       "dicas": [

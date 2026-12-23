@@ -4,7 +4,7 @@
     {
       "id": "seguro",
       "titulo": "converter sem quebrar",
-      "explica": "Entrada de usuário vem suja. Trate só o erro que você espera.",
+      "explica": "O problema: somar uma lista que tem lixo no meio.\nA ideia: int(\"7\") funciona, int(\"abc\") levanta ValueError e int(None) levanta TypeError. Com try/except você pula o item ruim e continua.\nO caminho: o try vai DENTRO do for. Se ficar fora, o primeiro erro encerra o laço. Não use except vazio, porque ele esconde erro de programação.\n\nExemplo: somar_validos([\"10\", \"oi\", 5])  ->  15",
       "missao": "crie somar_validos(itens) que soma o que vira int e ignora o resto",
       "inicial": "def somar_validos(itens):\n    ",
       "dicas": [
@@ -17,7 +17,7 @@
     {
       "id": "json",
       "titulo": "ida e volta no arquivo",
-      "explica": "Salvar e ler JSON. O arquivo pode ainda não existir.",
+      "explica": "O problema: guardar dados para usar depois que o programa fechar.\nA ideia: json.dump(dados, arquivo) escreve, json.load(arquivo) lê de volta. O arquivo é aberto com open: modo \"w\" para escrever, sem modo para ler.\nO caminho: na primeira execução o arquivo não existe e open levanta FileNotFoundError. Trate esse erro devolvendo uma lista vazia.\n\nExemplo: salvar(\"t.json\", [1, 2]) e depois carregar(\"t.json\")  ->  [1, 2]",
       "missao": "crie salvar(caminho, dados) e carregar(caminho). Se não existir, carregar devolve []",
       "inicial": "import json\n\n",
       "dicas": [
