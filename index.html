@@ -25,6 +25,7 @@ p{margin-bottom:12px;white-space:pre-wrap}
 #editor pre{pointer-events:none;overflow:hidden}
 #editor textarea{background:transparent;color:transparent;caret-color:var(--ac);resize:none}
 ::selection{background:#e2b71444}
+.i{box-shadow:inset 1px 0 #7d808799;background:radial-gradient(circle,#7d808799 1px,transparent 1.5px) 0 50%/1ch 100%}
 .c{color:var(--sub)}.s{color:var(--ok)}.n{color:#d19a66}.k{color:var(--ac)}.b{color:#56b6c2}.f{color:#61afef}
 #barra{display:flex;gap:24px;margin:10px 0 18px}
 pre{white-space:pre-wrap;margin-bottom:12px;font:inherit}
@@ -43,7 +44,9 @@ const $ = id => document.getElementById(id);
 let lista = [], atual, salvo = {};
 try { salvo = JSON.parse(localStorage.getItem('quebra')) || {}; } catch {}
 const estado = id => salvo[id] ||= {erros: 0, feito: false, codigo: null};
-const guardar = () => { try { localStorage.setItem('quebra', JSON.stringify(salvo)); } catch {} };
+const guardar = () => fetch('/salvar', {method: 'POST', headers: {'X-Token': '__TOKEN__'}, body: JSON.stringify(salvo)})
+  .then(r => { if (!r.ok) throw 0; })
+  .catch(() => { $('placar').textContent = 'não salvou! feche e abra o app'; });
 
 // ordem importa: comentário e texto vêm antes das palavras
 const REGEX = /(#.*)|([rbfRBF]{0,2}(?:"{3}[\s\S]*?(?:"{3}|$)|'{3}[\s\S]*?(?:'{3}|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?))|\b(\d+(?:\.\d+)?)\b|\b(False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield)\b|\b(print|len|range|int|str|float|list|dict|set|tuple|open|sorted|sum|min|max|enumerate|zip|self|super|input|isinstance)\b|([A-Za-z_]\w*)(?=\()/g;
@@ -56,7 +59,8 @@ function pintar() {
     html += esc(t.slice(fim, m.index)) + `<span class="${'csnkbf'[i]}">${esc(m[0])}</span>`;
     fim = m.index + m[0].length;
   }
-  $('cor').innerHTML = html + esc(t.slice(fim)) + '\n ';
+  $('cor').innerHTML = (html + esc(t.slice(fim)) + '\n ')
+    .replace(/^ +/gm, s => s.replace(/ {4}/g, '<span class="i">    </span>'));
   rolar();
 }
 function rolar() { $('cor').scrollTop = $('codigo').scrollTop; $('cor').scrollLeft = $('codigo').scrollLeft; }
@@ -153,8 +157,11 @@ $('codigo').onkeydown = ev => {
     const atualLinha = c.value.slice(0, c.selectionStart).split('\n').pop();
     novo = '\n' + atualLinha.match(/^ */)[0] + (atualLinha.trimEnd().endsWith(':') ? '    ' : '');
   }
-  if (novo !== null) { ev.preventDefault(); c.setRangeText(novo, c.selectionStart, c.selectionEnd, 'end'); c.oninput(); }
+  if (novo !== null) { ev.preventDefault(); document.execCommand('insertText', false, novo); }
 };
 
-fetch('/topicos').then(r => r.json()).then(d => { lista = d; abrir(d[0].exercicios[0]); });
+Promise.all(['/topicos', '/progresso'].map(u => fetch(u).then(r => r.json()))).then(([d, p]) => {
+  if (Object.keys(p).length) salvo = p; else guardar();
+  lista = d; abrir(d[0].exercicios[0]);
+});
 </script></body></html>
