@@ -151,6 +151,16 @@ $('codigo').onkeydown = ev => {
   const c = ev.target;
   if (ev.key === 'Enter' && ev.ctrlKey) { ev.preventDefault(); if (!$('rodar').disabled) rodar(); return; }
   if (ev.key === 'Escape') return c.blur();
+  // Backspace no recuo volta até o múltiplo de 4 anterior
+  if (ev.key === 'Backspace' && !ev.ctrlKey && c.selectionStart === c.selectionEnd) {
+    const antes = c.value.slice(0, c.selectionStart).split('\n').pop();
+    if (antes && !antes.trim() && antes.endsWith(' ')) {
+      ev.preventDefault();
+      c.selectionStart -= (antes.length - 1) % 4 + 1;
+      document.execCommand('delete');  // mantém o Ctrl+Z
+      return;
+    }
+  }
   let novo = null;
   if (ev.key === 'Tab' && !ev.shiftKey) novo = '    ';
   if (ev.key === 'Enter') {
